@@ -1,20 +1,28 @@
-# Beyonders Gaming
+# Hello, I'm Ujjawal Dubey 👋
 
-A fan-made Marvel game website, built on a phone using Termux and Acode.
+**Developer · Marvel fan · Curious builder**
 
-**Play here:** https://ujjawaldubey1827.github.io/marvel/
+I enjoy building games and websites, and I made this one from my phone.
 
-## Features
-- Google login, or signup with email (with password reset)
+## 🛠️ Tech Stack
+**Languages:** HTML, CSS, JavaScript
+
+**Backend:** Firebase Authentication, Firestore
+
+**Tools:** Termux, Acode, Git, GitHub Pages
+
+## 🚀 Featured Project
+### [Beyonders Gaming](https://ujjawaldubey1827.github.io/marvel/)
+A fan-made Marvel game website with:
 - Guess the superhero
-- Marvel Tic-tac-toe, also playable online with a friend
+- Marvel Tic-tac-toe, also online with friends
 - Imposter game (one phone or online)
-- Friend list and Leaderboard
-- Game Guide
+- Friend list, Leaderboard and Game Guide
 
-## Built with
-HTML, CSS, JavaScript, Firebase (Authentication and Firestore) and GitHub Pages.
+## 🌱 Currently Exploring
+Web development · Firebase · Online multiplayer
 
 ## Note
-This is a non-commercial fan project, not affiliated with Marvel or Disney.
-Characters and artwork belong to their respective owners.
+A non-commercial fan project, not affiliated with Marvel or Disney.
+
+*Always building. Always learning.*
