@@ -1,0 +1,6 @@
+if (window === window.top) {
+  const link = document.querySelector('a[href="play.html"]');
+  link.textContent = "Leave game";
+  link.style.cssText = "display:block;margin:16px auto;padding:12px;max-width:240px;text-align:center;background:#c8102e;color:#fff;border-radius:8px;text-decoration:none";
+  link.onclick = () => confirm("Leave this game?");
+}
