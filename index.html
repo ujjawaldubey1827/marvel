@@ -63,11 +63,12 @@ t.onclick=()=>{const hide=pw.type==='password';pw.type=hide?'text':'password';t.
   };
 
   const auth = getAuth(initializeApp(firebaseConfig));
+auth.onAuthStateChanged(user => { if (user) location.replace("home.html"); });
 
   document.getElementById("googleBtn").onclick = async () => {
     try {
       const { user } = await signInWithPopup(auth, new GoogleAuthProvider());
-      location.href = "home.html";
+      location.replace("home.html");
       // yahan home page dikhao
     } catch (e) {
       alert(e.message);
