@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Marvel Imposter</title>
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Nunito:wght@700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}
+body{font-family:Nunito,sans-serif;color:#fff;background:linear-gradient(#0b1428cc,#0b1428ee),url(playbg.jpg) center/cover fixed;min-height:100vh}
+main{max-width:460px;margin:auto;padding:16px;text-align:center}
+h1{font:38px Bangers,cursive;color:#ffd23f;text-shadow:3px 3px #a60f28}
+#stage{background:#150d2be6;border:2px solid #ffd23f;border-radius:14px;padding:16px;margin:16px 0}
+input{width:80px;padding:10px;font:inherit;text-align:center;border-radius:8px;border:0}
+button{display:block;width:100%;font:inherit;color:#fff;border:0;border-radius:8px;padding:12px;margin-top:10px;background:#c8102e;cursor:pointer}
+img{width:180px;height:180px;object-fit:cover;border-radius:12px;margin-top:10px}
+h2{font:32px Bangers,cursive}
+a{color:#ffd23f}
+</style>
+</head>
+<body>
+<main>
+<h1>Marvel Imposter</h1>
+<p><a href="imposter-online.html">Play online with friends</a></p><div id="stage"></div>
+<a href="play.html">Back</a>
+</main>
+<script>
+const heroes = ["Iron Man","Captain America","Thor","Hulk","Black Widow","Hawkeye","Spider-Man","Doctor Strange","Black Panther","Loki","Thanos","Scarlet Witch","Ant-Man","Deadpool","Wolverine"];
+const stage = document.getElementById("stage");
+const rand = n => Math.random() * n | 0;
+let count, hero, imposter;
+function add(tag, text) {
+  const e = document.createElement(tag); e.textContent = text; stage.append(e); return e;
+}
+function button(text, action) { add("button", text).onclick = action; }
+function screen(title, text) {
+  stage.innerHTML = ""; add("h2", title); add("p", text);
+}
+function setup() {
+  screen("New round", "How many players? (3 to 10)");
+  const input = add("input", "");
+  input.type = "number"; input.min = 3; input.max = 10; input.value = count || 4;
+  button("Start", () => {
+    count = Math.min(10, Math.max(3, Math.floor(input.value) || 4));
+    hero = heroes[rand(heroes.length)];
+    imposter = rand(count);
+    pass(0);
+  });
+}
+function pass(i) {
+  screen("Player " + (i + 1), "Take the phone. Nobody else should look.");
+  button("Show my card", () => card(i));
+}
+function photo() {
+  const file = hero.toLowerCase().replace(/ /g, "-") + ".jpg", img = add("img", "");
+  img.alt = ""; img.src = "boxes/" + file;
+  img.onerror = () => { img.onerror = null; img.src = "heroes/" + file; };
+}
+function card(i) {
+  if (i === imposter) screen("You are the IMPOSTER", "Listen carefully and pretend you know the hero.");
+  else { screen(hero, "This is the secret hero. Do not say the name."); photo(); }
+  button("Hide", () => i + 1 < count ? pass(i + 1) : talk());
+}
+function talk() {
+  screen("Discuss!", "Player " + (rand(count) + 1) + " starts. Each player gives one clue about the hero. Then vote together.");
+  for (let i = 0; i < count; i++) button("Vote out Player " + (i + 1), () => result(i));
+}
+function result(i) {
+  screen(i === imposter ? "Players win!" : "Imposter wins!", "Player " + (imposter + 1) + " was the imposter. The hero was " + hero + ".");
+  photo();
+  button("Play again", setup);
+}
+setup();
+</script>
+</body>
+</html>
