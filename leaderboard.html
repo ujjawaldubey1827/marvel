@@ -37,6 +37,7 @@ import { getFirestore, doc, collection, getDoc, getDocs, setDoc } from "https://
   };
 const app = initializeApp(firebaseConfig), db = getFirestore(app);
 const $ = id => document.getElementById(id);
+async function addDp(span, r, user) { const img = document.createElement("img"); img.alt = ""; img.referrerPolicy = "no-referrer"; img.style.cssText = "width:40px;height:40px;border-radius:50%;object-fit:cover;vertical-align:middle;margin:0 8px"; span.prepend(img); const d = r.me ? { photo: user.photoURL, fav: localStorage.getItem("fav-" + user.uid) } : (await getDoc(doc(db, "profiles", r.id.slice(0, 6).toUpperCase()))).data() || {}; const fav = (d.fav || "").trim().toLowerCase().replace(/ /g, "-"); img.onerror = () => { img.onerror = null; img.src = d.photo || ""; }; img.src = fav ? "heroes/" + fav + ".jpg" : d.photo || ""; }
 onAuthStateChanged(getAuth(app), async user => {
   if (!user) return location.replace("index.html");
   try {
@@ -47,15 +48,16 @@ onAuthStateChanged(getAuth(app), async user => {
     const friends = await getDocs(collection(db, "users", user.uid, "friends"));
     const rows = await Promise.all(friends.docs.map(async f => {
       const s = await getDoc(doc(db, "scores", f.id));
-      return { name: f.data().name, pts: s.data()?.pts || 0 };
+      return { id: f.id, name: f.data().name, pts: s.data()?.pts || 0 };
     }));
-    rows.push({ name: user.displayName, pts, me: true });
+    rows.push({ id: user.uid, name: user.displayName, pts, me: true });
     rows.sort((a, b) => b.pts - a.pts).forEach((r, i) => {
       const li = document.createElement("li"), n = document.createElement("span"), p = document.createElement("span");
       n.textContent = (["🥇", "🥈", "🥉"][i] || i + 1 + ".") + " " + r.name;
       p.textContent = r.pts + " pts";
       if (r.me) li.className = "me";
       li.append(n, p); $("list").append(li);
+addDp(n, r, user);
     });
     $("msg").textContent = friends.empty ? "Add friends to compare points." : "";
   } catch (e) { $("msg").textContent = e.message; }
