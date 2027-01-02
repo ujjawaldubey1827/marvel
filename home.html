@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Beyonders Gaming</title>
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}
+body{font-family:Nunito,sans-serif;color:#fff;background:#12081a;min-height:100vh;padding-bottom:24px}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(#12081a44,#12081a88),url(bg.jpg) center/cover}
+main{max-width:460px;margin:auto;padding:16px}
+h1{font:40px Bangers,cursive;color:#ffd23f;text-shadow:3px 3px #c8102e;text-align:center;letter-spacing:1px}
+.me,.card{background:#1d1028e6;border:2px solid #000;box-shadow:4px 4px #000;border-radius:12px}
+.me{padding:14px;margin:14px 0;border-color:#ffd23f;line-height:2}
+.row{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+img{width:52px;height:52px;border-radius:50%}
+input{background:#0006;color:#fff;border:1px solid #fff6;border-radius:6px;padding:4px 8px;font:inherit;width:55%}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+button{font:inherit;color:#fff;cursor:pointer}
+.card{padding:16px 8px;font:24px Bangers,cursive;letter-spacing:1px}
+.play{grid-column:1/-1;background:#c8102e;font-size:38px}
+.hero{grid-column:1/-1;background:#1557b0}
+#out{background:none;border:0;text-decoration:underline;display:block;margin:18px auto}
+#msg{text-align:center;margin-top:14px;min-height:24px}
+</style>
+</head>
+<body>
+<main><datalist id="heroes"><option value="Iron Man"><option value="Spider-Man"><option value="Captain America"><option value="Thor"><option value="Hulk"><option value="Black Widow"><option value="Doctor Strange"><option value="Black Panther"><option value="Wolverine"><option value="Deadpool"><option value="Loki"><option value="Wanda"></datalist>
+<h1>Beyonders Gaming</h1>
+<section class="me">
+  <div class="row"><img id="photo" alt="" referrerpolicy="no-referrer"><b id="name">Loading…</b></div>
+  <label>Fav superhero: <input list="heroes" id="fav" placeholder="Naam likho"></label>
+  <div>Total pts: <b>0</b></div>
+</section>
+<nav class="grid">
+  <button class="card play">▶ Play</button>
+  <button class="card">🏆 Leaderboard</button>
+  <button class="card">👥 Friend list</button>
+  <button class="card hero">📖 Guide</button>
+  <button class="card hero">🦸 Want to become a hero</button>
+</nav>
+<p id="msg" role="status"></p>
+<button id="out">Logout</button>
+</main>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+  const firebaseConfig = {
+    apiKey: "AIzaSyB1I7_pahqHlpqYLJzRTpYVg-3ECJpDi1o",
+  authDomain: "marvel-game-8aa5e.firebaseapp.com",
+  projectId: "marvel-game-8aa5e",
+  storageBucket: "marvel-game-8aa5e.firebasestorage.app",
+  messagingSenderId: "578021423637",
+  appId: "1:578021423637:web:4869fbdc82930c35636c1c",
+  measurementId: "G-TCKRZJZ2YB"
+  };
+const auth = getAuth(initializeApp(firebaseConfig));
+const $ = id => document.getElementById(id);
+onAuthStateChanged(auth, user => {
+  if (!user) return location.replace("index.html");
+  $("name").textContent = user.displayName;
+  $("photo").src = user.photoURL || "";
+  const key = "fav-" + user.uid;
+  $("fav").value = localStorage.getItem(key) || "";
+  $("fav").oninput = e => localStorage.setItem(key, e.target.value);
+});
+$("out").onclick = () => signOut(auth);
+document.querySelectorAll(".card").forEach(b => b.onclick = () => $("msg").textContent = b.textContent + " jaldi aa raha hai");
+</script>
+</body>
+</html>

@@ -67,7 +67,7 @@ t.onclick=()=>{const hide=pw.type==='password';pw.type=hide?'text':'password';t.
   document.getElementById("googleBtn").onclick = async () => {
     try {
       const { user } = await signInWithPopup(auth, new GoogleAuthProvider());
-      alert("Welcome " + user.displayName);
+      location.href = "home.html";
       // yahan home page dikhao
     } catch (e) {
       alert(e.message);
