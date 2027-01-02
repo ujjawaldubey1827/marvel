@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Friend List</title>
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Nunito:wght@700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}
+body{font-family:Nunito,sans-serif;color:#fff;background:linear-gradient(#0b1428cc,#0b1428ee),url(playbg.jpg) center/cover fixed;min-height:100vh}
+main{max-width:460px;margin:auto;padding:16px;text-align:center}
+h1{font:38px Bangers,cursive;color:#ffd23f;text-shadow:3px 3px #a60f28}
+input{width:100%;padding:12px;font:inherit;border-radius:8px;border:2px solid #ffd23f;background:#150d2b;color:#fff;margin:8px 0;text-transform:uppercase}
+button{font:inherit;color:#fff;border:0;border-radius:8px;padding:10px 16px;background:#c8102e;cursor:pointer}
+li{list-style:none;display:flex;justify-content:space-between;align-items:center;background:#150d2be6;border-radius:10px;padding:10px;margin-top:8px}
+a{color:#ffd23f;display:inline-block;margin-top:16px}
+</style>
+</head>
+<body>
+<main>
+<h1>Friend List</h1>
+<p>Your friend code: <b id="mine">…</b></p>
+<input id="code" maxlength="6" placeholder="Friend's code" autocomplete="off">
+<button id="add">Add friend</button>
+<p id="msg" role="status"></p>
+<ul id="list"></ul>
+<a href="home.html">Back to home page</a>
+</main>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+import { getFirestore, doc, collection, getDoc, setDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+  const firebaseConfig = {
+    apiKey: "AIzaSyB1I7_pahqHlpqYLJzRTpYVg-3ECJpDi1o",
+  authDomain: "marvel-game-8aa5e.firebaseapp.com",
+  projectId: "marvel-game-8aa5e",
+  storageBucket: "marvel-game-8aa5e.firebasestorage.app",
+  messagingSenderId: "578021423637",
+  appId: "1:578021423637:web:4869fbdc82930c35636c1c",
+  measurementId: "G-TCKRZJZ2YB"
+  };
+const app = initializeApp(firebaseConfig), db = getFirestore(app);
+const $ = id => document.getElementById(id);
+const say = t => $("msg").textContent = t;
+onAuthStateChanged(getAuth(app), async user => {
+  if (!user) return location.replace("index.html");
+  const mine = user.uid.slice(0, 6).toUpperCase();
+  onSnapshot(collection(db, "users", user.uid, "friends"), snap => {
+    $("list").innerHTML = snap.empty ? "<li>No friends yet</li>" : "";
+    snap.forEach(f => {
+      const li = document.createElement("li"), b = document.createElement("button");
+      li.textContent = f.data().name; b.textContent = "Remove";
+      b.onclick = () => deleteDoc(f.ref).catch(e => say(e.message));
+      li.append(b); $("list").append(li);
+    });
+  }, e => say(e.message));
+  $("add").onclick = async () => {
+    const code = $("code").value.trim().toUpperCase();
+    if (code.length !== 6 || code.includes("/")) return say("Enter the 6-character code.");
+    if (code === mine) return say("That is your own code.");
+    try {
+      const p = await getDoc(doc(db, "profiles", code));
+      if (!p.exists()) return say("No player with this code.");
+      await setDoc(doc(db, "users", user.uid, "friends", p.data().uid), { name: p.data().name });
+      $("code").value = ""; say(p.data().name + " added!");
+    } catch (e) { say(e.message); }
+  };
+  try {
+    await setDoc(doc(db, "profiles", mine), { uid: user.uid, name: user.displayName });
+    $("mine").textContent = mine;
+  } catch (e) { say(e.message); }
+});
+</script>
+</body>
+</html>
