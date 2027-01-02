@@ -42,6 +42,7 @@ import { getFirestore, doc, collection, getDoc, setDoc, deleteDoc, onSnapshot } 
 const app = initializeApp(firebaseConfig), db = getFirestore(app);
 const $ = id => document.getElementById(id);
 const say = t => $("msg").textContent = t;
+function showDp(img, d) { if (!d) return; const fav = (d.fav || "").trim().toLowerCase().replace(/ /g, "-"); img.style.objectFit = "cover"; img.onerror = () => { img.onerror = null; img.src = d.photo; }; img.src = fav ? "heroes/" + fav + ".jpg" : d.photo; }
 onAuthStateChanged(getAuth(app), async user => {
   if (!user) return location.replace("index.html");
   const mine = user.uid.slice(0, 6).toUpperCase();
@@ -50,7 +51,7 @@ onAuthStateChanged(getAuth(app), async user => {
     snap.forEach(f => {
       const li = document.createElement("li"), b = document.createElement("button");
       li.textContent = f.data().name; b.textContent = "Remove";
-const avatar = document.createElement("img"); avatar.alt = ""; avatar.referrerPolicy = "no-referrer"; avatar.style.cssText = "width:44px;height:44px;border-radius:50%;margin-right:10px"; b.style.marginLeft = "auto"; li.style.justifyContent = "flex-start"; li.prepend(avatar); getDoc(doc(db, "profiles", f.id.slice(0, 6).toUpperCase())).then(p => { if (p.data()?.photo) avatar.src = p.data().photo; });
+const avatar = document.createElement("img"); avatar.alt = ""; avatar.referrerPolicy = "no-referrer"; avatar.style.cssText = "width:44px;height:44px;border-radius:50%;margin-right:10px"; b.style.marginLeft = "auto"; li.style.justifyContent = "flex-start"; li.prepend(avatar); getDoc(doc(db, "profiles", f.id.slice(0, 6).toUpperCase())).then(p => { showDp(avatar, p.data()); });
       b.onclick = () => deleteDoc(f.ref).catch(e => say(e.message));
       li.append(b); $("list").append(li);
     });
@@ -67,7 +68,7 @@ const avatar = document.createElement("img"); avatar.alt = ""; avatar.referrerPo
     } catch (e) { say(e.message); }
   };
   try {
-    await setDoc(doc(db, "profiles", mine), { uid: user.uid, name: user.displayName, photo: user.photoURL || "" });
+    await setDoc(doc(db, "profiles", mine), { uid: user.uid, name: user.displayName, photo: user.photoURL || "", fav: localStorage.getItem("fav-" + user.uid) || "" });
     $("mine").textContent = mine;
   } catch (e) { say(e.message); }
 });
