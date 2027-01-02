@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guess the Character</title>
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Nunito:wght@700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}
+body{font-family:Nunito,sans-serif;color:#fff;background:linear-gradient(#0b1428cc,#0b1428f0),url(playbg.jpg) center/cover fixed;min-height:100vh}
+main{max-width:480px;margin:auto;padding:12px;text-align:center}
+h1{font:38px Bangers,cursive;color:#ffd23f;text-shadow:3px 3px #a60f28}
+input{width:100%;padding:12px;font:inherit;border-radius:8px;border:2px solid #ffd23f;background:#150d2b;color:#fff}
+button{font:inherit;color:#fff;border:0;border-radius:8px;padding:10px;background:#c8102e;cursor:pointer}
+.row{display:flex;gap:8px;margin:10px 0}
+#clues button{flex:1;font:20px Bangers,cursive;background:#2a1650}
+#clues small{display:block;font:12px Nunito,sans-serif}
+#clues button:disabled{opacity:.55}
+#list button{display:block;width:100%;text-align:left;background:#000d;margin-top:3px}
+#wrap{overflow-x:auto;margin-top:10px}
+#table{min-width:520px}
+.line{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:4px;font-size:12px}
+.line>div{min-height:72px;display:flex;align-items:center;justify-content:center;border-radius:6px;padding:3px;overflow-wrap:anywhere}
+.head>div{min-height:0;color:#ffd23f}
+.g{background:#168a3a}.o{background:#d97706}.r{background:#a4232f}
+.line .pic{background:#150d2b center top/cover;align-items:flex-end;text-shadow:0 0 4px #000,0 0 4px #000}
+.key{font-size:13px;margin:10px 0;display:flex;gap:6px;justify-content:center}
+.key span{padding:4px 8px;border-radius:6px}
+a{color:#ffd23f}
+</style>
+</head>
+<body>
+<main>
+<h1>Beyonders Gaming</h1>
+<input id="player" placeholder="Your name">
+<p>Points: <b id="total">0</b> · Attempts: <b id="tries">0</b></p>
+<div class="row" id="clues"></div>
+<p id="msg" role="status"></p>
+<div class="row"><input id="q" placeholder="Guess the character" autocomplete="off"><button id="go">Guess</button></div>
+<div id="list"></div>
+<div id="wrap"><div id="table"></div></div>
+<div class="key"><span class="g">Correct</span><span class="o">Partly</span><span class="r">Wrong</span></div>
+<button id="new">New character</button>
+<p><a href="play.html">Back</a></p>
+</main>
+<script>
+const cols = ["Gender","Type","Species","Powers","Origin","Team"];
+// gender|type|species|powers|origin|team|clue line|movie|actor
+const raw = {
+"Iron Man":"Male|Hero|Human|Tech,Flight|Earth|Avengers|My greatest weapon is my own brain.|Iron Man (2008)|Robert Downey Jr.",
+"Captain America":"Male|Hero|Human|Strength|Earth|Avengers|I never stop getting back up.|The First Avenger (2011)|Chris Evans",
+"Thor":"Male|Hero|Asgardian|Strength,Flight,Lightning|Asgard|Avengers|Am I still worthy of my hammer?|Thor (2011)|Chris Hemsworth",
+"Hulk":"Male|Hero|Human|Strength|Earth|Avengers|You will not like my temper.|The Avengers (2012)|Mark Ruffalo",
+"Black Widow":"Female|Hero|Human|Combat|Earth|Avengers|I have red in my ledger to clear.|Iron Man 2 (2010)|Scarlett Johansson",
+"Hawkeye":"Male|Hero|Human|Combat|Earth|Avengers|I rarely miss my target.|Thor (2011)|Jeremy Renner",
+"Spider-Man":"Male|Hero|Human|Strength,Webs|Earth|Avengers|I have homework and a city to save.|Civil War (2016)|Tom Holland",
+"Doctor Strange":"Male|Hero|Human|Magic,Flight|Earth|Avengers|Time is something I bargain with.|Doctor Strange (2016)|Benedict Cumberbatch",
+"Black Panther":"Male|Hero|Human|Strength,Tech,Combat|Wakanda|Avengers|My nation comes first.|Civil War (2016)|Chadwick Boseman",
+"Loki":"Male|Villain|Frost Giant|Magic|Jotunheim|None|I deserve a throne.|Thor (2011)|Tom Hiddleston",
+"Thanos":"Male|Villain|Titan|Strength|Titan|Black Order|The universe needs balance.|Guardians of the Galaxy (2014)|Josh Brolin",
+"Scarlet Witch":"Female|Hero|Human|Magic,Flight|Sokovia|Avengers|Grief can reshape reality.|Age of Ultron (2015)|Elizabeth Olsen",
+"Ant-Man":"Male|Hero|Human|Tech,Size|Earth|Avengers|Small can still win.|Ant-Man (2015)|Paul Rudd",
+"Deadpool":"Male|Antihero|Mutant|Healing,Combat|Earth|X-Force|Yes, I know you are playing a game.|X-Men Origins (2009)|Ryan Reynolds",
+"Wolverine":"Male|Antihero|Mutant|Healing,Claws|Earth|X-Men|I am the best at what I do.|X-Men (2000)|Hugh Jackman"
+};
+const $ = id => document.getElementById(id);
+const all = Object.keys(raw), data = n => raw[n].split("|");
+const clues = [["Quote",5,6],["Movie",8,7],["Actor",12,8]];
+const load = k => { try { return localStorage.getItem(k) || ""; } catch (e) { return ""; } };
+const save = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+let answer, tried, over, total = +load("pts");
+$("player").value = load("player");
+$("player").oninput = () => save("player", $("player").value);
+function box(parent, text, cls) {
+  const d = document.createElement("div"); d.textContent = text; d.className = cls || "";
+  parent.append(d); return d;
+}
+function drawClues() {
+  $("clues").innerHTML = "";
+  clues.forEach(([name, at, i]) => {
+    const b = document.createElement("button"), s = document.createElement("small");
+    const left = at - tried.length;
+    b.textContent = name; b.disabled = left > 0 && !over;
+    s.textContent = b.disabled ? "in " + left + " attempts" : "Tap to see";
+    b.append(s); b.onclick = () => $("msg").textContent = data(answer)[i];
+    $("clues").append(b);
+  });
+}
+function guess(name) {
+  if (over || tried.includes(name)) return;
+  tried.push(name); $("q").value = ""; $("list").innerHTML = "";
+  const line = document.createElement("div"); line.className = "line";
+  $("table").firstChild.after(line);
+  const pic = box(line, name, "pic"), file = name.toLowerCase().replace(/ /g, "-") + ".jpg";
+  pic.style.backgroundImage = `url(boxes/${file}), url(heroes/${file})`;
+  const a = data(answer), g = data(name);
+  cols.forEach((c, i) => {
+    const x = g[i].split(","), y = a[i].split(",");
+    const same = x.filter(v => y.includes(v)).length;
+    box(line, x.join(", "), same === x.length && same === y.length ? "g" : same ? "o" : "r");
+  });
+  $("tries").textContent = tried.length;
+  if (name === answer) {
+    over = true;
+    const got = Math.max(1, 6 - tried.length);
+    total += got; save("pts", total); $("total").textContent = total;
+    $("msg").textContent = "Correct! +" + got + " points";
+  }
+  drawClues();
+}
+function matches() {
+  const q = $("q").value.trim().toLowerCase();
+  return q && !over ? all.filter(h => h.toLowerCase().includes(q) && !tried.includes(h)) : [];
+}
+$("q").oninput = () => {
+  $("list").innerHTML = "";
+  matches().slice(0, 5).forEach(h => {
+    const b = document.createElement("button"); b.textContent = h; b.onclick = () => guess(h);
+    $("list").append(b);
+  });
+};
+$("go").onclick = () => { const m = matches(); if (m.length) guess(m[0]); };
+function start() {
+  let next;
+  do next = all[Math.random() * all.length | 0]; while (next === answer);
+  answer = next; tried = []; over = false;
+  $("table").innerHTML = ""; $("msg").textContent = ""; $("q").value = ""; $("list").innerHTML = "";
+  $("tries").textContent = 0; $("total").textContent = total;
+  const head = document.createElement("div"); head.className = "line head";
+  ["Hero", ...cols].forEach(c => box(head, c));
+  $("table").append(head); drawClues();
+}
+$("new").onclick = start;
+start();
+</script>
+</body>
+</html>
