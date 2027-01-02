@@ -36,7 +36,7 @@ a{color:#fff;display:inline-block;margin-top:16px}
   <div id="board"></div>
   <button id="reset">Naya game</button>
 </section>
-<a href="home.html">Back to home page</a>
+<a id="homelink" href="home.html" onclick="location.replace(this.href);return false">Back to home page</a>
 </main>
 <script>
 const $ = id => document.getElementById(id);
@@ -85,5 +85,5 @@ onAuthStateChanged(getAuth(initializeApp(firebaseConfig)), user => {
   pic.src = fav ? "heroes/" + fav.toLowerCase().replace(/ /g, "-") + ".jpg" : user.photoURL;
 });
 </script>
-<script>document.getElementById("ttt").onclick=()=>location.href="ttt.html"</script><script>document.getElementById("ttt").onclick=()=>location.href="ttt.html"</script><script>document.querySelectorAll(".soon").forEach(b=>{if(b.textContent==="Guess the superhero")b.onclick=()=>location.href="guess.html"})</script><script>document.querySelectorAll(".soon").forEach(b=>{if(b.textContent==="Play with friend")b.onclick=()=>location.href="friend.html"})</script><script>document.querySelectorAll(".soon").forEach(b=>{if(b.textContent==="Imposter")b.onclick=()=>location.href="imposter.html"})</script></body>
+<script>document.getElementById("ttt").onclick=()=>location.replace("ttt.html")</script><script>document.getElementById("ttt").onclick=()=>location.replace("ttt.html")</script><script>document.querySelectorAll(".soon").forEach(b=>{if(b.textContent==="Guess the superhero")b.onclick=()=>location.replace("guess.html")})</script><script>document.querySelectorAll(".soon").forEach(b=>{if(b.textContent==="Play with friend")b.onclick=()=>location.replace("friend.html")})</script><script>document.querySelectorAll(".soon").forEach(b=>{if(b.textContent==="Imposter")b.onclick=()=>location.replace("imposter.html")})</script></body>
 </html>

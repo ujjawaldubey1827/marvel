@@ -5,7 +5,7 @@ if (window === window.top) {
   link.onclick = e => {
     e.preventDefault();
     if (!confirm("Leave this game?")) return;
-    if (document.referrer.includes("play.html")) history.back();
-    else location.replace("play.html");
+    location.replace("play.html");
+    
   };
 }
