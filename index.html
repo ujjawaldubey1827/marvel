@@ -37,6 +37,7 @@ a{color:var(--gold);font-weight:700;text-decoration:none}
       <button type="button" id="toggle">Show</button></div>
     <label class="remember"><input type="checkbox" checked> Remember me</label>
     <button class="submit">Login</button>
+    <button id="googleBtn" type="button" style="display:block;width:100%;box-sizing:border-box;margin-top:12px;padding:14px;border:0;border-radius:12px;background:#fff;color:#222;font-size:16px;font-weight:bold;">Sign in with Google</button>
     <p>Don’t have an account? <a href="#">Signup</a></p>
   </form>
 </main>
@@ -44,7 +45,7 @@ a{color:var(--gold);font-weight:700;text-decoration:none}
 const pw=document.getElementById('pw'),t=document.getElementById('toggle');
 t.onclick=()=>{const hide=pw.type==='password';pw.type=hide?'text':'password';t.textContent=hide?'Hide':'Show';};
 </script>
-  <button id="googleBtn">Sign in with Google</button>
+
 
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
