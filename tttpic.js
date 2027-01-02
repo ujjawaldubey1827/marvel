@@ -5,6 +5,6 @@ new MutationObserver(() => {
   document.querySelectorAll("#grid button.p0,#grid button.p1").forEach(b => {
     const file = b.textContent.toLowerCase().replace(/ /g, "-");
     const color = b.className.startsWith("p0") ? "#8c0a20" : "#0b3f8f";
-    b.style.backgroundImage = `url(heroes/${file}.jpg), linear-gradient(${color}, ${color})`;
+    b.style.backgroundImage = `url(boxes/${file}.jpg), url(heroes/${file}.jpg), linear-gradient(${color}, ${color})`;
   });
 }).observe(document.getElementById("grid"), { subtree: true, childList: true, attributes: true, attributeFilter: ["class"] });
