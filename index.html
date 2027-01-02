@@ -63,7 +63,6 @@ t.onclick=()=>{const hide=pw.type==='password';pw.type=hide?'text':'password';t.
   };
 
   const auth = getAuth(initializeApp(firebaseConfig));
-auth.onAuthStateChanged(user => { if (user) location.replace("home.html"); });
 
   document.getElementById("googleBtn").onclick = async () => {
     try {
@@ -75,5 +74,5 @@ auth.onAuthStateChanged(user => { if (user) location.replace("home.html"); });
     }
   };
     </script>
-</body>
+<script type="module" src="signup.js"></script></body>
 </html>
