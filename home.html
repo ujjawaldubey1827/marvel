@@ -30,7 +30,7 @@ button{font:inherit;color:#fff;cursor:pointer}
 <h1>Beyonders Gaming</h1>
 <section class="me">
   <div class="row"><img id="photo" alt="" referrerpolicy="no-referrer"><b id="name">Loading…</b></div>
-  <label>Fav superhero: <input list="heroes" id="fav" placeholder="Naam likho"></label>
+  <label>Fav superhero: <input list="heroes" id="fav" placeholder="Type a name"></label>
   <div>Total pts: <b>0</b></div>
 </section>
 <nav class="grid">
@@ -66,7 +66,7 @@ onAuthStateChanged(auth, user => {
   $("fav").oninput = e => localStorage.setItem(key, e.target.value);
 });
 $("out").onclick = () => signOut(auth);
-document.querySelectorAll(".card").forEach(b => b.onclick = () => $("msg").textContent = b.textContent + " jaldi aa raha hai");
+document.querySelectorAll(".card").forEach(b => b.onclick = () => $("msg").textContent = b.textContent + " is coming soon");
 </script>
 <script src="suggest.js"></script><script src="dp.js"></script><script>document.querySelector(".play").addEventListener("click",()=>location.href="play.html")</script></body>
 </html>

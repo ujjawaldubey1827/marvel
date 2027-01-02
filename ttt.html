@@ -42,20 +42,20 @@ a{color:#ffd23f;display:inline-block;background:#150d2bd9;padding:6px 14px;borde
 <h1>Marvel Tic-Tac-Toe</h1>
 <p id="status" role="status"></p>
 <div id="grid"></div>
-<input id="q" placeholder="Pehle khaana chuno" autocomplete="off">
+<input id="q" placeholder="Pick a box first" autocomplete="off">
 <div id="list"></div>
-<div class="row"><button id="pass">Pass</button><button id="new">Naya game</button></div>
+<div class="row"><button id="pass">Pass</button><button id="new">New game</button></div>
 <a href="play.html">Back</a>
 </main>
 <script>
-const tags = {F:"Ud sakta hai",W:"Hathiyar chalata hai",A:"Avengers ke saath lada",M:"Mahila",V:"Kabhi villain tha",G:"Devta / Asgardian"};
+const tags = {F:"Can fly",W:"Uses a weapon",A:"Fought with Avengers",M:"Female",V:"Was once a villain",G:"God or Asgardian"};
 const heroes = {"Iron Man":"AF","Captain America":"AW","Thor":"AFWG","Hulk":"A","Black Widow":"AWM","Hawkeye":"AW","Spider-Man":"A","Doctor Strange":"AF","Captain Marvel":"AFM","Scarlet Witch":"AFMV","Vision":"AF","Black Panther":"AW","Loki":"WGV","Hela":"WGVM","Thanos":"WV","Ultron":"FV","Gamora":"WM","Nebula":"AWMV","Rocket":"AW","Star-Lord":"W","War Machine":"AFW","Falcon":"AFW","Ant-Man":"A","Wasp":"AFM","Valkyrie":"AWMG","Deadpool":"W","Wolverine":"W","Storm":"FM","Green Goblin":"FWV","Shuri":"WM","Killmonger":"WV","Yondu":"W"};
 const $ = id => document.getElementById(id);
 let rows, cols, cells, turn, sel, used, over;
 const fits = (h, i) => heroes[h].includes(rows[i / 3 | 0]) && heroes[h].includes(cols[i % 3]);
-function say(msg) { $("status").textContent = (msg ? msg + " " : "") + (over ? "" : "Player " + (turn + 1) + " (" + ["laal","neela"][turn] + ") ki baari"); }
+function say(msg) { $("status").textContent = (msg ? msg + " " : "") + (over ? "" : "Player " + (turn + 1) + " (" + ["red","blue"][turn] + ") to play"); }
 function next(msg) {
-  turn = 1 - turn; sel = null; $("q").value = ""; $("list").innerHTML = ""; $("q").placeholder = "Pehle khaana chuno";
+  turn = 1 - turn; sel = null; $("q").value = ""; $("list").innerHTML = ""; $("q").placeholder = "Pick a box first";
   cells.forEach(c => c.classList.remove("sel")); say(msg);
 }
 function el(tag, text, cls) {
@@ -77,7 +77,7 @@ function start() {
       c.onclick = () => {
         if (over || c.textContent) return;
         cells.forEach(x => x.classList.remove("sel"));
-        c.classList.add("sel"); sel = cells.indexOf(c); $("q").placeholder = "Hero ka naam likho"; $("q").focus();
+        c.classList.add("sel"); sel = cells.indexOf(c); $("q").placeholder = "Type a hero name"; $("q").focus();
       };
       cells.push(c);
     }
@@ -91,12 +91,12 @@ $("q").oninput = () => {
   Object.keys(heroes).filter(h => h.toLowerCase().includes(q) && !used.includes(h)).slice(0, 5).forEach(h => {
     const b = document.createElement("button"); b.textContent = h;
     b.onclick = () => {
-      if (!fits(h, sel)) return next(h + " galat jawab.");
+      if (!fits(h, sel)) return next(h + " is wrong.");
       const c = cells[sel]; c.textContent = h; c.className = "p" + turn; used.push(h);
       const won = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]].some(w => w.every(i => cells[i].className === "p" + turn));
       over = won || cells.every(x => x.textContent);
       const who = turn + 1;
-      next(won ? "Player " + who + " jeet gaya!" : over ? "Draw!" : "Sahi!");
+      next(won ? "Player " + who + " wins!" : over ? "Draw!" : "Correct!");
     };
     $("list").append(b);
   });
