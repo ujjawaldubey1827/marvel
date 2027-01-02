@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Marvel Imposter</title>
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Nunito:wght@700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}
+body{font-family:Nunito,sans-serif;color:#fff;background:linear-gradient(#0b1428cc,#0b1428ee),url(playbg.jpg) center/cover fixed;min-height:100vh}
+main{max-width:460px;margin:auto;padding:16px;text-align:center}
+h1{font:38px Bangers,cursive;color:#ffd23f;text-shadow:3px 3px #a60f28}
+#stage{background:#150d2be6;border:2px solid #ffd23f;border-radius:14px;padding:16px;margin:16px 0}
+input{width:200px;padding:10px;font:inherit;text-align:center;border-radius:8px;border:0}
+button{display:block;width:100%;font:inherit;color:#fff;border:0;border-radius:8px;padding:12px;margin-top:10px;background:#c8102e;cursor:pointer}
+img{width:180px;height:180px;object-fit:cover;border-radius:12px;margin-top:10px}
+h2{font:32px Bangers,cursive}
+a{color:#ffd23f}
+</style>
+</head>
+<body>
+<main>
+<h1>Marvel Imposter</h1>
+<div id="stage">Loading…</div>
+<a href="play.html">Back</a>
+</main>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+import { getFirestore, doc, runTransaction, updateDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+  const firebaseConfig = {
+    apiKey: "AIzaSyB1I7_pahqHlpqYLJzRTpYVg-3ECJpDi1o",
+  authDomain: "marvel-game-8aa5e.firebaseapp.com",
+  projectId: "marvel-game-8aa5e",
+  storageBucket: "marvel-game-8aa5e.firebasestorage.app",
+  messagingSenderId: "578021423637",
+  appId: "1:578021423637:web:4869fbdc82930c35636c1c",
+  measurementId: "G-TCKRZJZ2YB"
+  };
+const app = initializeApp(firebaseConfig), db = getFirestore(app);
+const heroes = ["Iron Man","Captain America","Thor","Hulk","Black Widow","Hawkeye","Spider-Man","Doctor Strange","Black Panther","Loki","Thanos","Scarlet Witch","Ant-Man","Deadpool","Wolverine"];
+const stage = document.getElementById("stage");
+const rand = n => Math.random() * n | 0;
+let user, ref;
+function add(tag, text) {
+  const e = document.createElement(tag); e.textContent = text; stage.append(e); return e;
+}
+function button(text, action) { add("button", text).onclick = action; }
+function screen(title, text) {
+  stage.innerHTML = ""; add("h2", title); add("p", text);
+}
+const fail = e => add("p", e.message);
+function lobby() {
+  screen("Play online", "Create a room or enter your friend's code.");
+  const input = add("input", ""); input.maxLength = 6; input.inputMode = "numeric"; input.placeholder = "6-digit code";
+  add("p", "How many players? (for a new room)");
+  const size = add("select", "");
+  size.style.cssText = "padding:10px;font:inherit;border-radius:8px";
+  for (let i = 3; i <= 10; i++) size.add(new Option(i + " players", i));
+  size.value = 4;
+  button("Create room", () => enter(String(100000 + rand(900000)), true, +size.value));
+  button("Join room", () => /^\d{6}$/.test(input.value) ? enter(input.value, false) : add("p", "Enter the 6-digit code."));
+}
+async function enter(code, create, max) {
+  ref = doc(db, "rooms", code);
+  try {
+    await runTransaction(db, async t => {
+      const s = await t.get(ref);
+      if (create) {
+        if (s.exists()) throw new Error("Code taken, tap again.");
+        return t.set(ref, { uids: [user.uid], names: [user.displayName], state: "wait", votes: {}, max });
+      }
+      const d = s.data();
+      if (!d || !d.state) throw new Error("No imposter room with this code.");
+      if (d.uids.includes(user.uid)) return;
+      if (d.state !== "wait" || d.uids.length >= (d.max || 10)) throw new Error("Game already started or room full.");
+      t.update(ref, { uids: [...d.uids, user.uid], names: [...d.names, user.displayName] });
+    });
+    onSnapshot(ref, s => draw(s.data()), fail);
+  } catch (e) { fail(e); }
+}
+function deal(room) {
+  updateDoc(ref, { state: "play", votes: {}, hero: heroes[rand(heroes.length)], imposter: rand(room.uids.length) }).catch(fail);
+}
+function photo(hero) {
+  const file = hero.toLowerCase().replace(/ /g, "-") + ".jpg", img = add("img", "");
+  img.alt = ""; img.src = "boxes/" + file;
+  img.onerror = () => { img.onerror = null; img.src = "heroes/" + file; };
+}
+function draw(room) {
+  const me = room.uids.indexOf(user.uid), host = me === 0, n = room.uids.length;
+  if (room.state === "wait") {
+    screen("Code: " + ref.id, "Players " + n + "/" + room.max + ": " + room.names.join(", "));
+    if (host && n >= room.max) button("Start game", () => deal(room));
+    else add("p", host ? "Waiting for players to join." : "Waiting for the host to start.");
+    return;
+  }
+  const count = Object.keys(room.votes).length;
+  if (count === n) {
+    const tally = Array(n).fill(0);
+    Object.values(room.votes).forEach(v => tally[v]++);
+    const caught = tally.every((v, i) => i === room.imposter || v < tally[room.imposter]);
+    screen(caught ? "Players win!" : "Imposter wins!", room.names[room.imposter] + " was the imposter. The hero was " + room.hero + ".");
+    photo(room.hero);
+    if (host) button("Next round", () => deal(room));
+    return;
+  }
+  if (me === room.imposter) screen("You are the IMPOSTER", "Pretend you know the hero.");
+  else { screen(room.hero, "Secret hero. Do not say the name."); photo(room.hero); }
+  add("p", "Each player gives one clue, then vote. Votes: " + count + "/" + n);
+  if (me in room.votes) add("p", "Vote sent. Waiting for others.");
+  else room.names.forEach((name, i) => {
+    if (i !== me) button("Vote " + name, () => updateDoc(ref, { ["votes." + me]: i }).catch(fail));
+  });
+}
+onAuthStateChanged(getAuth(app), u => {
+  if (!u) return location.replace("index.html");
+  user = u; lobby();
+});
+</script>
+</body>
+</html>
