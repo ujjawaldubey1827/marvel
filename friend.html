@@ -57,6 +57,7 @@ const app = initializeApp(firebaseConfig), db = getFirestore(app);
 const tags = {F:"Can fly",W:"Uses a weapon",A:"Fought with Avengers",M:"Female",V:"Was once a villain",G:"God or Asgardian"};
 const heroes = {"Iron Man":"AF","Captain America":"AW","Thor":"AFWG","Hulk":"A","Black Widow":"AWM","Hawkeye":"AW","Spider-Man":"A","Doctor Strange":"AF","Captain Marvel":"AFM","Scarlet Witch":"AFMV","Vision":"AF","Black Panther":"AW","Loki":"WGV","Hela":"WGVM","Thanos":"WV","Ultron":"FV","Gamora":"WM","Nebula":"AWMV","Rocket":"AW","Star-Lord":"W","War Machine":"AFW","Falcon":"AFW","Ant-Man":"A","Wasp":"AFM","Valkyrie":"AWMG","Deadpool":"W","Wolverine":"W","Storm":"FM","Green Goblin":"FWV","Shuri":"WM","Killmonger":"WV","Yondu":"W"};
 Object.assign(heroes, window.MORE_TTT);
+Object.assign(tags, window.CATS.tags); window.CATS.add(heroes);
 const lines = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
 const $ = id => document.getElementById(id);
 const say = t => $("status").textContent = t;
@@ -71,7 +72,7 @@ function newBoard() {
   let rows, cols;
   do {
     const t = Object.keys(tags).sort(() => Math.random() - .5);
-    rows = t.slice(0, 3); cols = t.slice(3);
+    rows = t.slice(0, 3); cols = t.slice(3, 6);
   } while (!rows.every(r => cols.every(c => Object.values(heroes).some(v => v.includes(r) && v.includes(c)))));
   return { rows, cols, cells: Array(9).fill(""), turn: 0, winner: "" };
 }
@@ -157,5 +158,5 @@ $("q").oninput = () => {
 };
 $("pass").onclick = () => { if (myTurn()) send({ turn: 1 - me }); };
 </script>
-<script src="leave.js"></script><script src="new_data.js"></script></body>
+<script src="leave.js"></script><script src="new_data.js"></script><script src="cats.js"></script></body>
 </html>

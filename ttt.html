@@ -65,7 +65,7 @@ function el(tag, text, cls) {
 function start() {
   do {
     const t = Object.keys(tags).sort(() => Math.random() - .5);
-    rows = t.slice(0, 3); cols = t.slice(3);
+    rows = t.slice(0, 3); cols = t.slice(3, 6);
   } while (![...Array(9).keys()].every(i => Object.keys(heroes).some(h => fits(h, i))));
   $("grid").innerHTML = ""; cells = []; used = []; turn = 1; over = false;
   el("div", "");
@@ -105,5 +105,5 @@ $("pass").onclick = () => { if (!over) next(""); };
 $("new").onclick = start;
 start();
 </script>
-<script src="tttpic.js"></script><script src="leave.js"></script><script src="new_data.js"></script></body>
+<script src="tttpic.js"></script><script src="leave.js"></script><script src="new_data.js"></script><script src="cats.js"></script></body>
 </html>
