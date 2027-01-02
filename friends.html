@@ -50,6 +50,7 @@ onAuthStateChanged(getAuth(app), async user => {
     snap.forEach(f => {
       const li = document.createElement("li"), b = document.createElement("button");
       li.textContent = f.data().name; b.textContent = "Remove";
+const avatar = document.createElement("img"); avatar.alt = ""; avatar.referrerPolicy = "no-referrer"; avatar.style.cssText = "width:44px;height:44px;border-radius:50%;margin-right:10px"; b.style.marginLeft = "auto"; li.style.justifyContent = "flex-start"; li.prepend(avatar); getDoc(doc(db, "profiles", f.id.slice(0, 6).toUpperCase())).then(p => { if (p.data()?.photo) avatar.src = p.data().photo; });
       b.onclick = () => deleteDoc(f.ref).catch(e => say(e.message));
       li.append(b); $("list").append(li);
     });
@@ -66,7 +67,7 @@ onAuthStateChanged(getAuth(app), async user => {
     } catch (e) { say(e.message); }
   };
   try {
-    await setDoc(doc(db, "profiles", mine), { uid: user.uid, name: user.displayName });
+    await setDoc(doc(db, "profiles", mine), { uid: user.uid, name: user.displayName, photo: user.photoURL || "" });
     $("mine").textContent = mine;
   } catch (e) { say(e.message); }
 });
