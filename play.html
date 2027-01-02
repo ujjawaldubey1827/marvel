@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Play</title>
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Nunito:wght@700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}
+body{font-family:Nunito,sans-serif;color:#fff;background:#0b1428 url(playbg.jpg) center/cover fixed;min-height:100vh}
+main{max-width:460px;margin:auto;padding:16px}
+h1{font:38px Bangers,cursive;color:#ffd23f;text-align:center;padding-bottom:8px;border-bottom:2px solid #ffd23f}
+.me{display:flex;align-items:center;gap:12px;margin:14px 0}
+.me img{width:60px;height:60px;border-radius:50%;object-fit:cover;border:2px solid #ffd23f}
+button{font:24px Bangers,cursive;letter-spacing:1px;color:#fff;background:#0b1428cc;border:2px solid #fff5;border-radius:12px;cursor:pointer}
+nav button{display:block;width:62%;text-align:left;padding:14px;margin-bottom:12px}
+#game{display:none;width:240px;margin-top:8px}
+#board{display:grid;grid-template-columns:repeat(3,80px);grid-auto-rows:80px}
+#board button{font-size:46px;border-radius:0}
+#status{margin:8px 0;background:#0b1428cc;padding:4px 8px}
+a{color:#fff;display:inline-block;margin-top:16px}
+</style>
+</head>
+<body>
+<main>
+<h1>Beyonders Gaming</h1>
+<div class="me"><img id="photo" alt="" referrerpolicy="no-referrer"><div><div id="name">Loading…</div>Fav superhero: <span id="fav">-</span></div></div>
+<nav>
+  <button id="ttt">Tic-tac-toe</button>
+  <button class="soon">Guess the superhero</button>
+  <button class="soon">Imposter</button>
+  <button class="soon">Play with friend</button>
+</nav>
+<section id="game">
+  <div id="status" role="status"></div>
+  <div id="board"></div>
+  <button id="reset">Naya game</button>
+</section>
+<a href="home.html">Home par wapas</a>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+let turn, over;
+const wins = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+const cells = [...Array(9)].map(() => $("board").appendChild(document.createElement("button")));
+function reset() {
+  turn = "X"; over = false;
+  cells.forEach(c => c.textContent = "");
+  $("status").textContent = "X ki baari";
+}
+cells.forEach(c => c.onclick = () => {
+  if (over || c.textContent) return;
+  c.textContent = turn;
+  if (wins.some(w => w.every(i => cells[i].textContent === turn))) {
+    over = true; $("status").textContent = turn + " jeet gaya!";
+  } else if (cells.every(x => x.textContent)) {
+    over = true; $("status").textContent = "Draw!";
+  } else {
+    turn = turn === "X" ? "O" : "X"; $("status").textContent = turn + " ki baari";
+  }
+});
+$("reset").onclick = reset;
+$("ttt").onclick = () => { $("game").style.display = "block"; reset(); $("game").scrollIntoView(); };
+document.querySelectorAll(".soon").forEach(b => b.onclick = () => alert(b.textContent + " jaldi aa raha hai"));
+</script>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+  const firebaseConfig = {
+    apiKey: "AIzaSyB1I7_pahqHlpqYLJzRTpYVg-3ECJpDi1o",
+  authDomain: "marvel-game-8aa5e.firebaseapp.com",
+  projectId: "marvel-game-8aa5e",
+  storageBucket: "marvel-game-8aa5e.firebasestorage.app",
+  messagingSenderId: "578021423637",
+  appId: "1:578021423637:web:4869fbdc82930c35636c1c",
+  measurementId: "G-TCKRZJZ2YB"
+  };
+onAuthStateChanged(getAuth(initializeApp(firebaseConfig)), user => {
+  if (!user) return location.replace("index.html");
+  const fav = (localStorage.getItem("fav-" + user.uid) || "").trim();
+  const pic = document.getElementById("photo");
+  document.getElementById("name").textContent = user.displayName;
+  document.getElementById("fav").textContent = fav || "-";
+  pic.onerror = () => { pic.onerror = null; pic.src = user.photoURL; };
+  pic.src = fav ? "heroes/" + fav.toLowerCase().replace(/ /g, "-") + ".jpg" : user.photoURL;
+});
+</script>
+</body>
+</html>
